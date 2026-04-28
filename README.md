@@ -19,10 +19,17 @@ A reproducible, citable Python implementation of the Framework Cussen (FC), a co
 
 ## Status
 
-🚧 **Alpha** — under active development. v0.1 ships the **MAR** module:
+🚧 **Alpha** — under active development. **v0.2** ships two domain modules:
 
-- `MAR.01` — CO₂ solubility (Weiss 1974)
-- `MAR.02` — Kelp Habitat Affinity Index (KHAI, proposed)
+**MAR** — Marine / Coastal:
+- `MAR.01` `k0_weiss` — CO₂ solubility (Weiss 1974)
+- `MAR.02` `khai` — Kelp Habitat Affinity Index (proposed)
+
+**SP** — Space Mining / Planetary Prospection:
+- **CLPI** (M3 / Moon): `mri`, `hpi`, `opi`
+- **CMPI** (CRISM / Mars): `hmi`, `cbi`, `ahi`
+- **CAPI** (Sentinel-2 / ASTER analog sites): `mas`, `evi`, `haz`
+- **CASI** (NEO VNIR spectroscopy): `vmi`, `mmi`, `mvi`
 
 ## Installation
 
@@ -38,22 +45,43 @@ pip install "cussen-geo[all]"
 
 ## Quick start
 
+### Marine (MAR)
+
 ```python
 import numpy as np
 from cussen_geo.mar import k0_weiss, khai
 
 # CO2 solubility at 12 °C, salinity 33 psu
-sst_celsius = 12.0
-salinity = 33.0
-k0 = k0_weiss(sst_celsius, salinity)
+k0 = k0_weiss(12.0, 33.0)
 print(f"K0 = {k0:.2f} mmol/(L·atm)")
-# K0 = 41.18 mmol/(L·atm)
+# K0 = 42.63 mmol/(L·atm)
 
 # Kelp Habitat Affinity Index (triangular, T_opt = 12 °C, ΔT = 4 °C)
 sst_grid = np.array([10.0, 12.0, 14.0, 17.0])
-habitat = khai(sst_grid, t_opt=12.0, delta_t=4.0)
+habitat = khai(sst_grid)
 print(habitat)
 # [0.5, 1.0, 0.5, 0.0]
+```
+
+### Space mining (SP)
+
+```python
+import numpy as np
+from cussen_geo.sp import vmi, mvi
+
+# Asteroid VNIR features
+hydration = np.array([0.08, 0.01])  # C-type vs S-type
+slope     = np.array([-0.1, 0.5])
+bd1_depth = np.array([0.0, 0.30])
+
+vmi_scores = vmi(hydration, slope, bd1_depth)
+print(vmi_scores.round(2))
+# [0.95 0.20]
+
+# Mission viability with delta-v penalty
+mvi_scores = mvi(vmi_scores, np.zeros(2), delta_v=np.array([4.5, 4.5]))
+print(mvi_scores.round(2))
+# [0.95 0.2 ]
 ```
 
 ## Citation
